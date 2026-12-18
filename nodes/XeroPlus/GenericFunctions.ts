@@ -7,6 +7,7 @@ import type {
 	IRequestOptions,
 } from 'n8n-workflow';
 import { NodeApiError } from 'n8n-workflow';
+import { describeXeroValidationError } from './BankTransactionUpdate';
 
 export async function xeroApiRequest(
 	this: IExecuteFunctions | ILoadOptionsFunctions,
@@ -41,6 +42,11 @@ export async function xeroApiRequest(
 		}
 		return await this.helpers.requestOAuth2.call(this, 'xeroplusOAuth2Api', options);
 	} catch (error) {
+		// Surface Xero's own validation messages instead of a generic "Bad request"
+		const readable = describeXeroValidationError(error);
+		if (readable) {
+			throw new NodeApiError(this.getNode(), error as JsonObject, readable);
+		}
 		throw new NodeApiError(this.getNode(), error as JsonObject);
 	}
 }

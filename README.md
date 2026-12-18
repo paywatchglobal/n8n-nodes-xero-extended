@@ -38,12 +38,20 @@ This node provides enhanced functionality for Xero integration, including additi
 - **Attachments**: Upload, Get, Get Many
 - **Accounts**: Create, Get, Get Many, Update, Delete
 - **Reports**: Get 1099 Report, Get Balance Sheet Report, Get Budget Summary Report, Get Profit and Loss Report
-- **Bank Transactions**: Create, Get, Get Many
+- **Bank Transactions**: Create, Get, Get Many, Update
 - **Bank Transfers**: Create, Get, Get Many
 - **Manual Journals**: Create, Get, Get Many
 - **History and Notes**: Create Note, Get History
 
 Users can also benefit from the increased scopes to perform custom API calls with expanded actions.
+
+## Development
+
+```bash
+npm ci
+npm test    # builds, then runs node --test over test/*.test.js
+npm run lint
+```
 
 ## Credentials
 
@@ -143,6 +151,9 @@ Complete bank transaction management:
 - **Create Bank Transaction** - Create new bank transactions
 - **Get Bank Transactions** - Retrieve transaction history
 - **Get Many Transactions** - Retrieve multiple transactions with filtering
+- **Update Bank Transaction** - Replace a transaction's line items (UI or JSON, same as Create) and optionally its date, reference, status or line amount types. Xero replaces the whole line item set, so always send every line; contact, bank account and type are left as they are. Xero refuses edits to a reconciled transaction, and the node reports that as "Xero refused the edit: the transaction is reconciled" rather than a bare 400.
+
+Validation errors from Xero on any operation now carry Xero's own messages (for example "Account code 999 is not a valid code.") instead of a generic "Bad request".
 
 ### 💸 Bank Transfers
 Manage bank transfers between accounts:
