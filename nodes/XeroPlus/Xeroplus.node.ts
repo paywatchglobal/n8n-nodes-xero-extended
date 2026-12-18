@@ -22,6 +22,11 @@ import { accountsFields, accountsOperations } from './AccountsDescription';
 import { organisationFields, organisationOperations } from './OrganisationsDescription';
 import { reportFields, reportOperations } from './ReportDescription';
 import { banktransactionsFields, banktransactionsOperations } from './BankTransactionsDescription';
+import {
+	buildBankTransactionUpdateBody,
+	buildLineItemsFromUi,
+	parseLineItemsJson,
+} from './BankTransactionUpdate';
 import { banktransferFields, banktransferOperations } from './BankTransfersDescription';
 import { historyandnotesFields, historyandnotesOperations } from './HistoryandNotesDescription';
 import { manualjournalsFields, manualjournalsOperations } from './ManualJournalsDescription';
@@ -1642,6 +1647,50 @@ export class Xeroplus implements INodeType {
 						if (additionalFields.lineAmountTypes) body.LineAmountTypes = additionalFields.lineAmountTypes as string;
 
 						responseData = await xeroApiRequest.call(this, 'PUT', '/BankTransactions', body);
+						responseData = responseData.BankTransactions;
+					}
+					// Update
+					if (operation === 'update') {
+						const organizationId = this.getNodeParameter('organizationId', i) as string;
+						const bankTransactionId = this.getNodeParameter('bankTransactionId', i) as string;
+						const lineItemsInputMethod = this.getNodeParameter('lineItemsInputMethod', i) as string;
+						const updateFields = this.getNodeParameter('updateFields', i, {}) as IDataObject;
+
+						let lineItems: IDataObject[];
+						try {
+							if (lineItemsInputMethod === 'json') {
+								lineItems = parseLineItemsJson(this.getNodeParameter('lineItemsJson', i));
+							} else {
+								lineItems = buildLineItemsFromUi(
+									(this.getNodeParameter('lineItemsUi', i, {}) as IDataObject)
+										.lineItemsValues as IDataObject[] | undefined,
+								);
+							}
+						} catch (error) {
+							throw new NodeOperationError(this.getNode(), (error as Error).message, { itemIndex: i });
+						}
+
+						let body: IDataObject;
+						try {
+							body = buildBankTransactionUpdateBody({
+								organizationId,
+								bankTransactionId,
+								lineItems,
+								date: updateFields.date as string | undefined,
+								reference: updateFields.reference as string | undefined,
+								status: updateFields.status as string | undefined,
+								lineAmountTypes: updateFields.lineAmountTypes as string | undefined,
+							});
+						} catch (error) {
+							throw new NodeOperationError(this.getNode(), (error as Error).message, { itemIndex: i });
+						}
+
+						responseData = await xeroApiRequest.call(
+							this,
+							'POST',
+							`/BankTransactions/${encodeURIComponent(body.BankTransactionID as string)}`,
+							body,
+						);
 						responseData = responseData.BankTransactions;
 					}
 					// Get

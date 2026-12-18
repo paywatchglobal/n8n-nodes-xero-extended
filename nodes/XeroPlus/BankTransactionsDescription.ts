@@ -30,6 +30,12 @@ export const banktransactionsOperations: INodeProperties[] = [
 				description: 'Get many bank transactions',
 				action: 'Get many bank transactions',
 			},
+			{
+				name: 'Update',
+				value: 'update',
+				description: 'Update a bank transaction (replaces its line items)',
+				action: 'Update a bank transaction',
+			},
 		],
 		default: 'create',
 	},
@@ -52,10 +58,36 @@ export const banktransactionsFields: INodeProperties[] = [
         displayOptions: {
             show: {
                 resource: ['banktransactions'],
-                operation: ['create'],
+                operation: ['create', 'update'],
             },
         },
         required: true,
+    },
+    {
+        displayName: 'Bank Transaction ID',
+        name: 'bankTransactionId',
+        type: 'string',
+        default: '',
+        required: true,
+        description: 'The Xero generated identifier for the BankTransaction to update',
+        displayOptions: {
+            show: {
+                resource: ['banktransactions'],
+                operation: ['update'],
+            },
+        },
+    },
+    {
+        displayName: 'Xero replaces all existing line items with the ones you send here, so always send the full set. Contact, bank account and type are left unchanged. Reconciled transactions cannot be edited.',
+        name: 'updateNotice',
+        type: 'notice',
+        default: '',
+        displayOptions: {
+            show: {
+                resource: ['banktransactions'],
+                operation: ['update'],
+            },
+        },
     },
     {
         displayName: 'Type',
@@ -137,7 +169,7 @@ export const banktransactionsFields: INodeProperties[] = [
         displayOptions: {
             show: {
                 resource: ['banktransactions'],
-                operation: ['create'],
+                operation: ['create', 'update'],
             },
         },
     },
@@ -153,7 +185,7 @@ export const banktransactionsFields: INodeProperties[] = [
         displayOptions: {
             show: {
                 resource: ['banktransactions'],
-                operation: ['create'],
+                operation: ['create', 'update'],
                 lineItemsInputMethod: ['ui'],
             },
         },
@@ -288,7 +320,7 @@ export const banktransactionsFields: INodeProperties[] = [
         displayOptions: {
             show: {
                 resource: ['banktransactions'],
-                operation: ['create'],
+                operation: ['create', 'update'],
                 lineItemsInputMethod: ['json'],
             },
         },
@@ -392,6 +424,58 @@ export const banktransactionsFields: INodeProperties[] = [
                 type: 'string',
                 default: '',
                 description: 'URL link to a source document – shown as "Go to App Name"',
+            },
+        ],
+    },
+    {
+        displayName: 'Update Fields',
+        name: 'updateFields',
+        type: 'collection',
+        placeholder: 'Add Field',
+        default: {},
+        displayOptions: {
+            show: {
+                resource: ['banktransactions'],
+                operation: ['update'],
+            },
+        },
+        options: [
+            {
+                displayName: 'Date',
+                name: 'date',
+                type: 'dateTime',
+                default: '',
+                description: 'New date of the transaction. Leave unset to keep the current date.',
+            },
+            {
+                displayName: 'Line Amount Types',
+                name: 'lineAmountTypes',
+                type: 'options',
+                options: [
+                    { name: 'Exclusive', value: 'Exclusive' },
+                    { name: 'Inclusive', value: 'Inclusive' },
+                    { name: 'No Tax', value: 'NoTax' },
+                ],
+                default: 'NoTax',
+                description: 'How the line amounts treat tax. Leave unset to keep the current setting.',
+            },
+            {
+                displayName: 'Reference',
+                name: 'reference',
+                type: 'string',
+                default: '',
+                description: 'New reference. Only supported for SPEND and RECEIVE transactions. Leave unset to keep the current reference.',
+            },
+            {
+                displayName: 'Status',
+                name: 'status',
+                type: 'options',
+                options: [
+                    { name: 'Authorised', value: 'AUTHORISED' },
+                    { name: 'Deleted', value: 'DELETED' },
+                ],
+                default: 'AUTHORISED',
+                description: 'New status. Deleted voids the transaction.',
             },
         ],
     },
